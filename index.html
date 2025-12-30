@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Legends of Türkiye - English Game Show</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+}
+
+.game-container {
+    width: 90%;
+    max-width: 720px;
+    margin: 60px auto;
+    background: rgba(0,0,0,0.7);
+    padding: 35px;
+    border-radius: 25px;
+    box-shadow: 0 0 40px gold;
+}
+
+h1 {
+    letter-spacing: 3px;
+}
+
+.question {
+    font-size: 22px;
+    margin: 25px 0;
+}
+
+.answers button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    background: linear-gradient(90deg, gold, orange);
+    color: black;
+    transition: transform 0.2s;
+}
+
+.answers button:hover {
+    transform: scale(1.06);
+}
+
+#result, #score {
+    margin-top: 15px;
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<div class="game-container" id="game">
+    <h1>🇹🇷 LEGENDS OF TÜRKİYE</h1>
+    <div class="question" id="question"></div>
+
+    <div class="answers">
+        <button onclick="answer(0)" id="a0"></button>
+        <button onclick="answer(1)" id="a1"></button>
+        <button onclick="answer(2)" id="a2"></button>
+        <button onclick="answer(3)" id="a3"></button>
+    </div>
+
+    <div id="result"></div>
+    <div id="score">Score: 0</div>
+</div>
+
+<script>
+// 🔊 SOUND EFFECTS
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(freq) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+    osc.stop(audioCtx.currentTime + 0.5);
+}
+
+// 🧠 30 QUESTIONS – TURKISH LEGENDARY FIGURES
+const questions = [
+{q:"Who was the founder of the Republic of Türkiye?",o:["Sultan Mehmet II","Atatürk","Osman Gazi","Fatih Sultan Mehmet"],c:1},
+{q:"Who conquered Istanbul in 1453?",o:["Yavuz Sultan Selim","Kanuni Sultan Süleyman","Fatih Sultan Mehmet","Osman Gazi"],c:2},
+{q:"Who was the first Ottoman sultan?",o:["Orhan Gazi","Osman Gazi","Murad I","Bayezid I"],c:1},
+{q:"Who was known as 'The Lawgiver'?",o:["Yavuz Sultan Selim","Fatih Sultan Mehmet","Kanuni Sultan Süleyman","Osman Gazi"],c:2},
+{q:"Who led the Turkish War of Independence?",o:["İsmet İnönü","Kazım Karabekir","Atatürk","Fevzi Çakmak"],c:2},
+{q:"Who was a famous Turkish poet and mystic?",o:["Mevlana","Yunus Emre","Hacı Bektaş Veli","All of them"],c:3},
+{q:"Who wrote the Turkish National Anthem?",o:["Mehmet Akif Ersoy","Namık Kemal","Tevfik Fikret","Yahya Kemal"],c:0},
+{q:"Who was a famous Ottoman architect?",o:["Mimar Sinan","Evliya Çelebi","Piri Reis","Katip Çelebi"],c:0},
+{q:"Who drew the first world map in the Ottoman Empire?",o:["Piri Reis","Ali Kuşçu","Mimar Sinan","Evliya Çelebi"],c:0},
+{q:"Who was an important Turkish traveler?",o:["Katip Çelebi","Evliya Çelebi","Piri Reis","Ali Kuşçu"],c:1},
+
+{q:"Who was a famous Turkish astronomer?",o:["Piri Reis","Ali Kuşçu","İbn Sina","Farabi"],c:1},
+{q:"Who was a great Turkish philosopher and scientist?",o:["Mevlana","İbn Sina","Yunus Emre","Hoca Ahmet Yesevi"],c:1},
+{q:"Who was called 'Father of the Turks'?",o:["Atatürk","Osman Gazi","Alparslan","Fatih Sultan Mehmet"],c:0},
+{q:"Who won the Battle of Manzikert?",o:["Alparslan","Osman Gazi","Bayezid I","Melikşah"],c:0},
+{q:"Who was a Seljuk sultan?",o:["Alparslan","Fatih","Kanuni","Yavuz"],c:0},
+{q:"Who was a famous Turkish folk poet?",o:["Karacaoğlan","Mevlana","Namık Kemal","Tevfik Fikret"],c:0},
+{q:"Who was an Ottoman navy commander?",o:["Barbaros Hayreddin Pasha","Piri Reis","Turgut Reis","All of them"],c:3},
+{q:"Who was known for Turkish miniatures?",o:["Matrakçı Nasuh","Mimar Sinan","Katip Çelebi","Ali Kuşçu"],c:0},
+{q:"Who was a famous Turkish woman pilot?",o:["Halide Edip","Sabiha Gökçen","Afet İnan","Latife Hanım"],c:1},
+{q:"Who was Atatürk’s close friend and general?",o:["Fevzi Çakmak","İsmet İnönü","Kazım Karabekir","All of them"],c:3},
+
+{q:"Who was the founder of the Ottoman Empire?",o:["Osman Gazi","Orhan Gazi","Murad I","Mehmet II"],c:0},
+{q:"Who was a famous Turkish historian?",o:["Katip Çelebi","Evliya Çelebi","Namık Kemal","Ziya Gökalp"],c:0},
+{q:"Who was a Turkish sociologist and thinker?",o:["Ziya Gökalp","Mevlana","Yunus Emre","Hoca Ahmet Yesevi"],c:0},
+{q:"Who was a Turkish hero of Gallipoli?",o:["Atatürk","Enver Pasha","Talat Pasha","Cemal Pasha"],c:0},
+{q:"Who introduced Latin alphabet to Türkiye?",o:["İsmet İnönü","Atatürk","Kazım Karabekir","Celal Bayar"],c:1},
+{q:"Who was a Turkish epic hero?",o:["Dede Korkut","Nasreddin Hoca","Keloğlan","Karagöz"],c:0},
+{q:"Who is known for wise jokes in Turkish culture?",o:["Dede Korkut","Nasreddin Hoca","Karacaoğlan","Yunus Emre"],c:1},
+{q:"Who was a Turkish national poet?",o:["Mehmet Akif Ersoy","Tevfik Fikret","Namık Kemal","Yahya Kemal"],c:0},
+{q:"Who was a leader of Turkish reforms?",o:["Atatürk","Osman Gazi","Kanuni","Fatih"],c:0}
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    document.getElementById("question").innerText = questions[current].q;
+    questions[current].o.forEach((opt,i)=>{
+        document.getElementById("a"+i).innerText = opt;
+    });
+    document.getElementById("result").innerText = "";
+}
+
+function answer(choice) {
+    if (choice === questions[current].c) {
+        score += 10;
+        document.getElementById("result").innerText = "✅ Correct!";
+        playSound(800);
+    } else {
+        document.getElementById("result").innerText = "❌ Wrong!";
+        playSound(200);
+    }
+    document.getElementById("score").innerText = "Score: " + score;
+    current++;
+    if (current < questions.length) {
+        setTimeout(loadQuestion, 900);
+    } else {
+        setTimeout(endGame, 1200);
+    }
+}
+
+function endGame() {
+    playSound(500);
+    document.getElementById("game").innerHTML = `
+        <h1>🏆 WELL DONE!</h1>
+        <p>Your Final Score: <strong>${score}</strong></p>
+        <p style="margin-top:20px;font-size:18px;">
+        🇹🇷 You have explored the legends of Türkiye in English!  
+        <br><br>
+        🌟 Learning your history in another language makes you powerful and confident.  
+        Keep learning, keep growing, and never stop being curious.
+        </p>
+    `;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
